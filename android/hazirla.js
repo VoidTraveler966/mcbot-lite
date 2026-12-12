@@ -36,7 +36,10 @@ const mb = (b) => (b / 1024 / 1024).toFixed(1) + ' MB'
 
 // ---------------------------------------------------------------- 1) ortak bot dosyaları
 const kokPaket = JSON.parse(fs.readFileSync(path.join(KOK, 'package.json'), 'utf8'))
-const ortak = kokPaket.build.files.filter((f) => f.endsWith('.js') && f !== 'main.js')
+// "*.js" gibi kalıplar da olabilir: kök klasördeki bütün .js dosyalarına aç
+const ortak = [...new Set(kokPaket.build.files.flatMap((f) => (f === '*.js'
+  ? fs.readdirSync(KOK).filter((d) => d.endsWith('.js'))
+  : [f])))].filter((f) => f.endsWith('.js') && f !== 'main.js')
 sil(HEDEF)
 fs.mkdirSync(HEDEF, { recursive: true })
 for (const f of ortak) fs.copyFileSync(path.join(KOK, f), path.join(HEDEF, f))
