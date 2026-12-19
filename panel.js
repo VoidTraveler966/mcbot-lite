@@ -6,6 +6,7 @@ const http = require('http')
 const { exec } = require('child_process')
 const ayarlar = require('./ayarlar')
 const lan = require('./lan')
+const kopru = require('./kopru')
 // Lite: şematik Pro sürümde (web paneli)
 const SEMATIK_YOK = 'Şematik Pro sürümde var: voidtraveler966y.github.io/mcbotwebsite/panel.html'
 const sematik = {
@@ -47,6 +48,11 @@ function panelBaslat(kontrol) {
       if (istek.method === 'GET' && istek.url === '/api/lan') {
         lan.dinle()
         gonder(200, { dunyalar: lan.liste(), ...lan.durum() })
+        return
+      }
+      if (istek.method === 'GET' && istek.url === '/api/kopru') {
+        lan.dinle()
+        gonder(200, { ...kopru.durum(), dunyalar: lan.liste() })
         return
       }
       if (istek.method === 'GET' && istek.url === '/api/sematik') {
@@ -148,6 +154,15 @@ function panelBaslat(kontrol) {
           const hata = kontrol.komut(metin, String(govde.kim || ''))
           if (hata) return gonder(409, { hata })
           return gonder(200, { mesaj: metin + ' gönderildi.' })
+        }
+        if (istek.url === '/api/kopru') {
+          const hata = kopru.bagla(govde.kod, govde.port)
+          if (hata) return gonder(400, { hata })
+          return gonder(200, { mesaj: 'Köprü bağlanıyor.' })
+        }
+        if (istek.url === '/api/kopru/kes') {
+          kopru.kes()
+          return gonder(200, { mesaj: 'Köprü kapatıldı.' })
         }
         if (istek.url === '/api/sohbet') {
           const metin = String(govde.metin || '').trim().slice(0, 250)
@@ -579,6 +594,19 @@ const SAYFA = `<!DOCTYPE html>
       </select>
       <div class="butonlar"><button type="submit">Kaydet ve bağlan</button></div>
     </form>
+  </section>
+
+  <section class="kart" id="kopru-kart">
+    <h2>Web köprüsü <span class="ipucu">(Ultra)</span></h2>
+    <p class="ipucu" style="margin-top:0">Web panelindeki botun bu bilgisayardaki LAN dünyasına girmesini sağlar.
+      Web panelinde <b>Köprü kodu al</b> deyip kodu buraya yazın, dünyayı seçip <b>Bağla</b> deyin. Bu pencere açık kalmalı.</p>
+    <label for="kopru-kod">Köprü kodu</label>
+    <input type="text" id="kopru-kod" maxlength="16" spellcheck="false" placeholder="16 karakter">
+    <label for="kopru-dunya">LAN dünyası</label>
+    <select id="kopru-dunya"><option value="">Aranıyor…</option></select>
+    <div class="butonlar"><button type="button" id="kopru-bagla">Bağla</button>
+      <button type="button" class="ikincil" id="kopru-kes">Kes</button></div>
+    <p class="ipucu" id="kopru-durum">Kapalı</p>
   </section>
 
   <section class="kart">
@@ -1064,6 +1092,34 @@ function lanCiz(on) {
   }
 }
 setInterval(lanYenile, 2000)
+
+// ---------------------------------------------------------------- web köprüsü (Ultra)
+async function kopruYenile() {
+  if (!$('kopru-kart') || $('kopru-kart').offsetParent === null) return
+  let v
+  try { v = await istek('/api/kopru') } catch (e) { return }
+  const sec = $('kopru-dunya')
+  const once = sec.value
+  const secenekler = (v.dunyalar || []).map((d) => [String(d.port), d.ad + ' (port ' + d.port + ')'])
+  if (v.port && !secenekler.some((x) => x[0] === String(v.port))) secenekler.push([String(v.port), (v.dunya || 'Seçili dünya') + ' (şu an görünmüyor)'])
+  const imza = JSON.stringify(secenekler)
+  if (sec.dataset.imza !== imza) {
+    sec.dataset.imza = imza
+    sec.innerHTML = ''
+    if (!secenekler.length) sec.innerHTML = '<option value="">Açık LAN dünyası yok (oyunda LAN’a Aç deyin)</option>'
+    for (const [port, ad] of secenekler) { const o = document.createElement('option'); o.value = port; o.textContent = ad; sec.appendChild(o) }
+    if (once && secenekler.some((x) => x[0] === once)) sec.value = once
+    else if (v.port) sec.value = String(v.port)
+  }
+  $('kopru-durum').textContent = v.acik ? v.yazi + (v.dunya ? ' · ' + v.dunya : '') + (v.baglanti ? ' · bot bağlı' : '') : 'Kapalı'
+}
+setInterval(kopruYenile, 2000)
+$('kopru-bagla').onclick = async () => {
+  try { const v = await istek('/api/kopru', { kod: $('kopru-kod').value, port: Number($('kopru-dunya').value) || 0 }); bildir(v.mesaj); kopruYenile() } catch (e) { bildir(e.message, false) }
+}
+$('kopru-kes').onclick = async () => {
+  try { const v = await istek('/api/kopru/kes', {}); bildir(v.mesaj); kopruYenile() } catch (e) { bildir(e.message, false) }
+}
 
 // ---------------------------------------------------------------- şu an ne yapıyor
 function sureYazi(sn) {

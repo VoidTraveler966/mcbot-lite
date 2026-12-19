@@ -15,7 +15,7 @@ const GEREK = {
   '!depo': 'pro', '!bul': 'pro',
   '!iksir': 'pro', '!buyu': 'pro',
   '!antrenman': 'pro',
-  '!makro': 'pro', '!takim': 'pro', '!tamir': 'pro', '!shulker': 'pro',
+  '!makro': 'pro', '!takim': 'pro', '!tamir': 'pro', '!shulker': 'pro', '!ticaret': 'pro', '!firin': 'pro',
   // Ultra
   '!portal': 'ultra', '!netherite': 'ultra', '!kalinti': 'ultra',
   '!end': 'ultra', '!trial': 'ultra', '!ogren': 'ultra', '!kosul': 'ultra',

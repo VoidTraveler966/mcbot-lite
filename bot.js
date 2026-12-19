@@ -12,6 +12,7 @@ const pvp = require('./pvp')
 const lan = require('./lan')
 const guncelleme = require('./guncelleme')
 const evler = require('./evler')
+const binek = require('./binek')
 const sematik = null // Lite sürümde yok (Pro/Ultra web panelinde)
 const tarla = null // Lite sürümde yok (Pro/Ultra web panelinde)
 const portal = null // Lite sürümde yok (Pro/Ultra web panelinde)
@@ -30,6 +31,7 @@ const tamirci = null // Lite sürümde yok (Pro/Ultra web panelinde)
 const shulker = null // Lite sürümde yok (Pro/Ultra web panelinde)
 const kosul = null // Lite sürümde yok (Pro/Ultra web panelinde)
 const surum = require('./surum') // Lite/Pro/Ultra kapıları
+const turkce = require('./turkce') // eşya adları Türkçe (panelde)
 const ayarlar = require('./ayarlar')
 const { panelBaslat } = require('./panel')
 const util = require('util')
@@ -119,6 +121,8 @@ const YARDIM = [
   'Kısa: !g gel, !t takip, !k koru, !d dur, !s durum, !eg eve git, !ey esyalarim, !b balik, !sm sematik',
   '!makro ekle ad !k1; !k2, !makro ad [tekrar], !tamir [durum|eldeki], !shulker doldur|bosalt|al esya',
   '!takim ekle Bot, !takim hepsi !komut, !takim gel, !tehlike ac|kapat, !kosul ekle can<8 => !komut',
+  '!ticaret (köylü takasları), !ticaret numara [kez], !ticaret sat (zümrüt toplar), !ticaret al esya [adet]',
+  '!firin [esya] [adet] (fırınlarda eritir), !at git x z, !tekne git x z [kal], !in (inder)',
 ]
 
 const YARDIM_KATEGORI = {
@@ -130,7 +134,7 @@ const YARDIM_KATEGORI = {
   depo: [YARDIM[9]],
   sematik: [YARDIM[6]],
   kisa: [YARDIM[11]],
-  arac: [YARDIM[12], YARDIM[13]],
+  arac: [YARDIM[12], YARDIM[13], YARDIM[14], YARDIM[15]],
 }
 
 // !yardim komut -> o komutun kısa açıklaması (anahtar: ! işaretsiz, Türkçe harfsiz komut adı)
@@ -177,6 +181,8 @@ const YARDIM_AYRINTI = {
   balik: '!balik [adet]: yakındaki suya gidip oltayla balık tutar (adet yazmazsan 10). Olta yoksa birinin ona olta atması gerekir.',
   sematik: '!sematik: panelden yüklenen şematiği kurar. Önce sandığa bakıp !sematik sandik yaz, malzemeyi o sandığa koy. Sonra !sematik yap ad (baktığın bloğun üstüne) ya da !sematik yap ad x y z. !sematik liste, !sematik malzeme ad, !sematik iptal.',
   devam: '!devam: malzeme bekleyen ya da !dur ile durdurulan şematiğe kaldığı yerden devam eder. !devam eksik -> eksik malzemeyi beklemeden olanla kurar.',
+  at: '!at: yakındaki ata biner. !at git x z -> oraya sürer ve iner (sonuna kal yazarsan inmez). !at git ev -> kayıtlı noktaya. At evcil ve eyerli olmalı. Deneme özelliği.',
+  tekne: '!tekne: yakındaki tekneye biner (yoksa envanterdekini suya koyar). !tekne git x z -> su üstünden gider, karaya gelince durur. Deneme özelliği.',
   kopya: '!kopya [1-5]: AFK kopya botlar açar (sadece !gom\'a tepki verirler). !kopya kapat -> çıkarır. Sadece offline sunucularda çalışır.',
 }
 // Bazı yazılışlar aynı komuta gitsin
@@ -195,7 +201,7 @@ const IS_ADLARI = {
   '!devam': 'Şematik kuruyor',
   '!tarla': 'Tarlada çalışıyor', '!tarla oto': 'Tarlada çalışıyor', '!tarla simdi': 'Tarlada çalışıyor',
   '!portal': 'Portal kuruyor', '!portal gir': 'Portala giriyor', '!netherite': 'Netherite set yapıyor', '!kalinti': 'Antik kalıntı kazıyor',
-  '!depo': 'Depoyu düzenliyor', '!bul': 'Sandıklara bakıyor', '!buyu': 'Büyülüyor', '!iksir': 'İksir yapıyor',
+  '!depo': 'Depoyu düzenliyor', '!bul': 'Sandıklara bakıyor', '!buyu': 'Büyülüyor', '!iksir': 'İksir yapıyor', '!at': 'At sürüyor', '!tekne': 'Tekneyle gidiyor',
   '!end': 'Ejderhayla savaşıyor', '!trial': 'Deneme odasını temizliyor', '!trial kasa': 'Kasaları açıyor',
 }
 
@@ -211,7 +217,7 @@ const KOMUT_LISTESI = ['!yardim', '!gom', '!egil', '!kalk', '!git', '!gel', '!ta
   '!dur', '!konum', '!durum', '!spawn', '!yatak', '!yaz', '!gelis', '!gelis2', '!envanter', '!yardimet', '!ver',
   '!sandik', '!topla', '!yap', '!uyu', '!ev', '!koylu', '!eve', '!esyalarim', '!kopya', '!kaydet', '!noktalar',
   '!sil', '!sessiz', '!balik', '!sematik', '!devam', '!pvp', '!antrenman', '!tarla', '!portal', '!netherite', '!kalinti', '!depo', '!bul', '!buyu', '!iksir', '!ogren', '!end', '!trial',
-  '!makro', '!takim', '!tehlike', '!tamir', '!shulker', '!kosul']
+  '!makro', '!takim', '!tehlike', '!tamir', '!shulker', '!kosul', '!ticaret', '!firin', '!at', '!tekne', '!in']
 // İki kelime arasındaki harf farkı (eksik, fazla, yanlış ya da yer değiştirmiş harf sayısı)
 function harfFarki(a, b) {
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i])
@@ -467,7 +473,7 @@ function envanterListesi(b) {
       const kullanilan = it.durabilityUsed || 0
       dayanim = Math.max(0, Math.round(((it.maxDurability - kullanilan) / it.maxDurability) * 100))
     }
-    liste.push({ yuva: i, ad: it.name, gorunen: it.displayName || it.name, adet: it.count, dayanim })
+    liste.push({ yuva: i, ad: it.name, gorunen: turkce.cevir(b.version, it.name, it.displayName || it.name), adet: it.count, dayanim })
   }
   return liste
 }
@@ -1420,6 +1426,17 @@ async function baglan() {
           : 'Sessiz mod kapalı: cevaplarımı herkese yazacağım.')
         return
       }
+
+      case '!at':
+      case '!tekne': {
+        const tur = komut === '!at' ? 'at' : 'tekne'
+        await isYap(cevap, () => binek.yap(bot, tur, cevap, parcalar.slice(1), () => durduruldu, noktaBul), null, (tur === 'at' ? 'At: ' : 'Tekne: '))
+        return
+      }
+
+      case '!in':
+        cevap(binek.in(bot) ? 'İndim.' : 'Bir şeye binmiyorum.')
+        return
 
       case '!balik': {
         if (!komutlar) {
