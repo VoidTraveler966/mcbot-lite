@@ -8,7 +8,7 @@ const ayarlar = require('./ayarlar')
 const lan = require('./lan')
 const kopru = require('./kopru')
 // Lite: şematik Pro sürümde (web paneli)
-const SEMATIK_YOK = 'Şematik Pro sürümde var: voidtraveler966y.github.io/mcbotwebsite/panel.html'
+const SEMATIK_YOK = 'Şematik Pro sürümde var: voidtraveler966.github.io/mcbotwebsite/panel.html'
 const sematik = {
   KLASOR: require('path').join(require('os').tmpdir(), 'mcbot-sematik'),
   panelDurumu: () => ({ dosyalar: [], sandiklar: [], is: null, klasor: '', yok: SEMATIK_YOK }),
