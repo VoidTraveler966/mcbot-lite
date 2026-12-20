@@ -30,7 +30,7 @@ function simdiki() {
 function engel(komut) {
   const gerek = GEREK[komut]
   if (!gerek || simdiki() >= SEVIYE[gerek]) return null
-  return `${komut} komutu ${ADI[SEVIYE[gerek]]} sürümde var. Pro/Ultra web panelinde: voidtraveler966y.github.io/mcbotwebsite/panel.html`
+  return `${komut} komutu ${ADI[SEVIYE[gerek]]} sürümde var. Pro/Ultra web panelinde: voidtraveler966.github.io/mcbotwebsite/panel.html`
 }
 
 module.exports = { engel, simdiki, GEREK, SEVIYE }

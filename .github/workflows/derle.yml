@@ -4,8 +4,8 @@
 #   - Android uygulaması (MCBot-x.y.z.apk)
 # otomatik derlenip o Release'e eklenir. Ayrıca sürüm numarasız kopyaları da eklenir
 # (MCBot-Kurulum.exe, MCBot.apk): sitedeki "İndir" düğmeleri hep en son sürümü şu adreslerden indirir:
-#   https://github.com/voidtraveler966y/mcbot-lite/releases/latest/download/MCBot-Kurulum.exe
-#   https://github.com/voidtraveler966y/mcbot-lite/releases/latest/download/MCBot.apk
+#   https://github.com/VoidTraveler966/mcbot-lite/releases/latest/download/MCBot-Kurulum.exe
+#   https://github.com/VoidTraveler966/mcbot-lite/releases/latest/download/MCBot.apk
 # Elle denemek için: Actions > Derle > Run workflow (dosyalar o zaman "Artifacts" bölümüne konur).
 #
 # Android uygulamasının hep aynı anahtarla imzalanması için iki "secret" tanımlanmalı

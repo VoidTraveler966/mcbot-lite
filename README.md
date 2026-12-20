@@ -2,7 +2,7 @@
 
 VoidTraveler tarafından yapılmıştır.
 
-Türkçe komutlarla çalışan bir Minecraft (Java Edition) botu. Sohbete `!gel`, `!topla odun 32`, `!gelis` gibi komutlar yazarsınız; bot yürür, kazar, eşya yapar, kendini korur. Kendi kontrol paneli vardır: can, açlık, envanter, kuş bakışı harita ve kayıtlar canlı görünür. Yeni sürüm çıkınca panel haber verir ve tek tıkla [web sitesindeki](https://voidtraveler966y.github.io/mcbotwebsite/) indirme bölümüne götürür.
+Türkçe komutlarla çalışan bir Minecraft (Java Edition) botu. Sohbete `!gel`, `!topla odun 32`, `!gelis` gibi komutlar yazarsınız; bot yürür, kazar, eşya yapar, kendini korur. Kendi kontrol paneli vardır: can, açlık, envanter, kuş bakışı harita ve kayıtlar canlı görünür. Yeni sürüm çıkınca panel haber verir ve tek tıkla [web sitesindeki](https://voidtraveler966.github.io/mcbotwebsite/) indirme bölümüne götürür.
 
 ## Kurulum (kullanıcılar için)
 
